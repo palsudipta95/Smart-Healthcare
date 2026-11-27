@@ -18,5 +18,5 @@ export const pill = (active: boolean) =>
   }`
 
 // Recharts er jonno
-export const axisTick = { fontSize: 11, fill: "#64748b" }
-export const gridStroke = "#cfd6e0"
+export const axisTick = { fontSize: 11, fill: "#ffffff" }
+export const gridStroke = "#e1c6c6"

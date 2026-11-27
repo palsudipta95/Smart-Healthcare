@@ -40,7 +40,7 @@ export default function Layout() {
       {/* Fixed background: shob page e same, scroll korleo jaygay thake */}
       <div className="fixed inset-0 -z-10">
         <img
-          src="/dashboard-bg.jpg"
+          src="/image.jpg"
           alt=""
           className="h-full w-full object-cover"
         />
