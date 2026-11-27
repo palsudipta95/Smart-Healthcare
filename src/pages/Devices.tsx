@@ -15,6 +15,7 @@ import { usePatients } from "@/features/patients/hooks"
 import { useDevices, usePairDevice, useToggleDevice } from "@/features/devices/hooks"
 import { useLiveVitals } from "@/features/devices/simulator"
 import { useAlertSettings } from "@/features/alerts/store"
+import { card, tile, field, axisTick, gridStroke } from "@/lib/theme"
 import type { Device } from "@/types"
 
 const statusStyle: Record<Device["status"], { dot: string; text: string; label: string }> = {
@@ -43,14 +44,14 @@ function PairControl({
   const [patientId, setPatientId] = useState("")
 
   if (freePatients.length === 0)
-    return <p className="text-xs text-slate-400">Shob patient er device ache</p>
+    return <p className="text-xs text-slate-400">All patients already have a device</p>
 
   return (
     <div className="flex gap-2">
       <select
         value={patientId}
         onChange={(e) => setPatientId(e.target.value)}
-        className="min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-medi"
+        className={`${field} min-w-0 flex-1 rounded-full py-1.5 text-sm`}
       >
         <option value="">Select patient</option>
         {freePatients.map((p) => (
@@ -101,7 +102,7 @@ function LivePanel({
   }))
 
   return (
-    <div className="rounded-lg bg-white p-6 shadow-[0_2px_15px_rgba(0,0,0,0.1)]">
+    <div className={`${card} p-6`}>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h3 className="text-xl font-bold">Live Monitor</h3>
@@ -116,7 +117,7 @@ function LivePanel({
 
       <div className="mb-4 grid grid-cols-2 gap-3">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-lg bg-medi-light p-3 text-center">
+          <div key={s.label} className={`${tile} p-3 text-center`}>
             <p className="text-xs text-slate-500">{s.label}</p>
             <p
               className={`font-heading text-xl font-semibold ${
@@ -133,9 +134,9 @@ function LivePanel({
       <div className="h-48">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-            <XAxis dataKey="time" tick={{ fontSize: 10 }} interval="preserveStartEnd" />
-            <YAxis tick={{ fontSize: 10 }} domain={["dataMin - 5", "dataMax + 5"]} width={35} />
+            <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+            <XAxis dataKey="time" tick={axisTick} stroke={gridStroke} interval="preserveStartEnd" />
+            <YAxis tick={axisTick} stroke={gridStroke} domain={["dataMin - 5", "dataMax + 5"]} width={35} />
             <Tooltip />
             <Line
               type="monotone"
@@ -170,7 +171,7 @@ export default function Devices() {
   const online = list.filter((d) => d.status === "connected").length
 
   return (
-    <section className="bg-medi-light py-[60px]">
+    <section className="py-[60px]">
       <Container>
         <SectionTitle
           title="Devices"
@@ -180,18 +181,13 @@ export default function Devices() {
         <div className="grid gap-6 lg:grid-cols-5">
           {/* Device list */}
           <div className="grid h-fit gap-4 sm:grid-cols-2 lg:col-span-3">
-            {isLoading && <p className="text-slate-400">Loading...</p>}
+            {isLoading && <p className="text-white">Loading...</p>}
             {list.map((d) => {
               const s = statusStyle[d.status]
               const low = d.battery < 20
               const monitored = active?.id === d.id
               return (
-                <div
-                  key={d.id}
-                  className={`rounded-[10px] bg-white p-5 shadow-[0_2px_15px_rgba(0,0,0,0.1)] ${
-                    monitored ? "ring-2 ring-medi" : ""
-                  }`}
-                >
+                <div key={d.id} className={`${card} p-5`}>
                   <div className="mb-3 flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-medi-light text-medi">
@@ -276,8 +272,8 @@ export default function Devices() {
                   deviceName={active.name}
                 />
               ) : (
-                <div className="rounded-lg bg-white p-8 text-center text-slate-400 shadow-[0_2px_15px_rgba(0,0,0,0.1)]">
-                  Live data dekhte ekta connected device e Monitor click koro
+                <div className={`${card} p-8 text-center text-slate-400`}>
+                  Click Monitor on a connected device to see live data
                 </div>
               )}
             </div>

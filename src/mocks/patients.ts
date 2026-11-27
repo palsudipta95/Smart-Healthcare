@@ -28,7 +28,8 @@ const latest: Record<string, [number, number, number, number, number]> = {
 }
 
 export function getLatestVital(patientId: string): Vital {
-  const [heartRate, spo2, systolic, diastolic, temperature] = latest[patientId]
+  const [heartRate, spo2, systolic, diastolic, temperature] =
+    latest[patientId] ?? [75, 98, 120, 80, 36.7]
   return {
     patientId,
     timestamp: new Date().toISOString(),
@@ -38,4 +39,9 @@ export function getLatestVital(patientId: string): Vital {
     diastolic,
     temperature,
   }
+}
+export function addMockPatient(input: Omit<Patient, "id" | "status">): Patient {
+  const p: Patient = { ...input, id: `p${patients.length + 1}`, status: "normal" }
+  patients.push(p)
+  return p
 }

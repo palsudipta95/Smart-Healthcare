@@ -138,3 +138,7 @@
   --font-body: "Roboto", system-ui, sans-serif;
 }
 
+/* Dark theme e heading gulo white hobe */
+.on-dark :is(h1, h2, h3, h4, h5, h6) {
+  color: #fff;
+}

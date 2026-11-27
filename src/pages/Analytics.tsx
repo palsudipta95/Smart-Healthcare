@@ -14,6 +14,7 @@ import SectionTitle from "@/components/SectionTitle"
 import { usePatients } from "@/features/patients/hooks"
 import { useAnalytics } from "@/features/analytics/hooks"
 import type { Range, Key } from "@/features/analytics/api"
+import { panel, card, field, pill, axisTick, gridStroke } from "@/lib/theme"
 
 type Metric = "heartRate" | "spo2" | "bloodPressure" | "temperature"
 
@@ -72,7 +73,7 @@ export default function Analytics() {
   const stat = data?.stats[m.statKey]
 
   return (
-    <section className="bg-medi-light py-[60px]">
+    <section className="py-[60px]">
       <Container>
         <SectionTitle
           title="Analytics"
@@ -84,7 +85,7 @@ export default function Analytics() {
           <select
             value={patientId}
             onChange={(e) => setPatientId(e.target.value)}
-            className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm outline-none focus:border-medi lg:w-72"
+            className={`${field} rounded-full px-4 text-sm lg:w-72`}
           >
             {(patients ?? []).map((p) => (
               <option key={p.id} value={p.id}>
@@ -98,11 +99,7 @@ export default function Analytics() {
               <button
                 key={r.value}
                 onClick={() => setRange(r.value)}
-                className={`rounded-full px-4 py-1.5 text-sm transition ${
-                  range === r.value
-                    ? "bg-medi text-white"
-                    : "bg-white text-medi-dark hover:bg-slate-200"
-                }`}
+                className={pill(range === r.value)}
               >
                 {r.label}
               </button>
@@ -111,17 +108,9 @@ export default function Analytics() {
         </div>
 
         {/* Metric tabs */}
-        <div className="mb-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        <div className="mb-6 flex flex-wrap gap-2 border-b border-white/30 pb-3">
           {(Object.keys(metrics) as Metric[]).map((k) => (
-            <button
-              key={k}
-              onClick={() => setMetric(k)}
-              className={`rounded-full px-4 py-1.5 text-sm transition ${
-                metric === k
-                  ? "bg-medi-dark text-white"
-                  : "text-medi-dark hover:bg-white"
-              }`}
-            >
+            <button key={k} onClick={() => setMetric(k)} className={pill(metric === k)}>
               {metrics[k].label}
             </button>
           ))}
@@ -130,10 +119,7 @@ export default function Analytics() {
         {/* Summary stats */}
         <div className="mb-6 grid gap-6 sm:grid-cols-3">
           {(["avg", "min", "max"] as const).map((k) => (
-            <div
-              key={k}
-              className="rounded-[10px] bg-white p-6 text-center shadow-[0_2px_15px_rgba(0,0,0,0.1)]"
-            >
+            <div key={k} className={`${card} p-6 text-center`}>
               <p className="text-sm uppercase tracking-wide text-slate-500">
                 {k === "avg" ? "Average" : k === "min" ? "Minimum" : "Maximum"}
                 {metric === "bloodPressure" && " (systolic)"}
@@ -147,10 +133,8 @@ export default function Analytics() {
         </div>
 
         {/* Chart */}
-        <div className="rounded-lg bg-white p-6 shadow-[0_2px_15px_rgba(0,0,0,0.1)]">
-          <h3 className="mb-4 text-xl font-bold">
-            {m.label} trend
-          </h3>
+        <div className={`${panel} p-6`}>
+          <h3 className="mb-4 text-xl font-bold">{m.label} trend</h3>
           {isLoading || !data ? (
             <div className="flex h-80 items-center justify-center text-slate-400">
               Loading...
@@ -159,10 +143,11 @@ export default function Analytics() {
             <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={data.points}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="label" tick={{ fontSize: 12 }} interval="preserveStartEnd" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                  <XAxis dataKey="label" tick={axisTick} stroke={gridStroke} interval="preserveStartEnd" />
                   <YAxis
-                    tick={{ fontSize: 12 }}
+                    tick={axisTick}
+                    stroke={gridStroke}
                     domain={["dataMin - 5", "dataMax + 5"]}
                     width={45}
                   />

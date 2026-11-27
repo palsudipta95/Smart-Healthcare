@@ -6,12 +6,13 @@ import SectionTitle from "@/components/SectionTitle"
 import StatusBadge from "@/components/StatusBadge"
 import { useAlerts } from "@/features/alerts/hooks"
 import { useAlertSettings, type Thresholds } from "@/features/alerts/store"
+import { panel, card, field, pill } from "@/lib/theme"
 import type { Severity } from "@/types"
 
-const border: Record<Severity, string> = {
-  normal: "border-l-green-500",
-  warning: "border-l-amber-500",
-  critical: "border-l-red-500",
+const bar: Record<Severity, string> = {
+  normal: "bg-green-500",
+  warning: "bg-amber-500",
+  critical: "bg-red-500",
 }
 
 const fields: { key: keyof Thresholds; label: string; unit: string; step: number }[] = [
@@ -35,7 +36,7 @@ export default function Alerts() {
   )
 
   return (
-    <section className="bg-medi-light py-[60px]">
+    <section className="py-[60px]">
       <Container>
         <SectionTitle
           title="Health Alerts"
@@ -51,17 +52,13 @@ export default function Alerts() {
                   <button
                     key={f}
                     onClick={() => setFilter(f)}
-                    className={`rounded-full px-4 py-1.5 text-sm capitalize transition ${
-                      filter === f
-                        ? "bg-medi text-white"
-                        : "bg-white text-medi-dark hover:bg-slate-200"
-                    }`}
+                    className={`${pill(filter === f)} capitalize`}
                   >
                     {f}
                   </button>
                 ))}
               </div>
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex items-center gap-2 text-sm text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]">
                 <input
                   type="checkbox"
                   checked={showDone}
@@ -72,19 +69,20 @@ export default function Alerts() {
             </div>
 
             <div className="space-y-3">
-              {isLoading && <p className="text-slate-400">Loading...</p>}
+              {isLoading && <p className="text-white">Loading...</p>}
               {!isLoading && rows.length === 0 && (
-                <div className="rounded-lg bg-white p-8 text-center text-slate-400 shadow-[0_2px_15px_rgba(0,0,0,0.1)]">
+                <div className={`${panel} p-8 text-center text-slate-400`}>
                   No alerts to show
                 </div>
               )}
               {rows.map((a) => (
                 <div
                   key={a.id}
-                  className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border-l-4 bg-white p-4 shadow-[0_2px_15px_rgba(0,0,0,0.1)] ${border[a.severity]} ${
+                  className={`${card} relative flex flex-wrap items-center justify-between gap-3 overflow-hidden p-4 pl-6 ${
                     a.acknowledged ? "opacity-60" : ""
                   }`}
                 >
+                  <span className={`absolute inset-y-0 left-0 w-1.5 ${bar[a.severity]}`} />
                   <div>
                     <div className="mb-1 flex items-center gap-2">
                       <StatusBadge status={a.severity} />
@@ -114,7 +112,7 @@ export default function Alerts() {
           </div>
 
           {/* Threshold settings */}
-          <div className="h-fit rounded-lg bg-white p-6 shadow-[0_2px_15px_rgba(0,0,0,0.1)]">
+          <div className={`${panel} h-fit p-6`}>
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-xl font-bold">Thresholds</h3>
               <button
@@ -137,7 +135,7 @@ export default function Alerts() {
                         const n = parseFloat(e.target.value)
                         if (!Number.isNaN(n)) setThreshold(key, n)
                       }}
-                      className="w-full rounded-md border border-slate-200 px-3 py-2 outline-none focus:border-medi"
+                      className={`${field} rounded-md`}
                     />
                     <span className="w-12 text-slate-400">{unit}</span>
                   </div>
@@ -145,7 +143,7 @@ export default function Alerts() {
               ))}
             </div>
             <p className="mt-4 text-xs text-slate-400">
-              Warning: threshold ke cross korle. Critical: threshold theke onek beshi hole.
+              Warning: a value crosses the threshold. Critical: a value is far beyond the threshold.
             </p>
           </div>
         </div>

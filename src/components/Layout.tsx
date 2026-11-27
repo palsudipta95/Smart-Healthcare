@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react"
-import { NavLink, Link, Outlet } from "react-router-dom"
-import { Mail, Phone, Menu, X } from "lucide-react"
-import { BsTwitterX, BsFacebook, BsInstagram, BsLinkedin } from "react-icons/bs"
-import Container from "@/components/Container"
+import { useState } from "react"
+import { NavLink, Link, Outlet, useLocation } from "react-router-dom"
+import { Menu, X } from "lucide-react"
 import { useAlerts } from "@/features/alerts/hooks"
+import { useAuth } from "@/features/auth/AuthContext"
 
 const links = [
   { to: "/", label: "Dashboard" },
@@ -12,139 +11,130 @@ const links = [
   { to: "/devices", label: "Devices" },
 ]
 
-const socials = [BsTwitterX, BsFacebook, BsInstagram, BsLinkedin]
+const glass =
+  "border border-white/40 bg-white/80 text-medi-dark shadow-[0_4px_24px_rgba(0,0,0,0.15)] backdrop-blur-lg"
 
 export default function Layout() {
-  const { unreadCount } = useAlerts()
-  const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const { unreadCount } = useAlerts()
+  const { logout } = useAuth()
+  const { pathname } = useLocation()
+  const isHome = pathname === "/"
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 100)
-    onScroll()
-    window.addEventListener("scroll", onScroll)
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
+  const badge =
+    unreadCount > 0 ? (
+      <span className="ml-1.5 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] leading-none text-white">
+        {unreadCount}
+      </span>
+    ) : null
+
+  const linkCls = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center rounded-full px-5 py-1.5 font-nav text-[15px] transition-colors duration-300 ${
+      isActive
+        ? "bg-medi/10 font-medium text-medi"
+        : "text-medi-dark hover:text-medi"
+    }`
 
   return (
-    <div className="min-h-screen bg-white font-body text-[#444]">
-      <header
-        className={`sticky top-0 z-[997] bg-white transition-all duration-500 ${scrolled ? "shadow-[0_0_18px_rgba(0,0,0,0.1)]" : ""
-          }`}
-      >
-        {/* Top bar */}
-        <div
-          className={`bg-medi text-sm text-white transition-all duration-500 ${scrolled ? "invisible h-0 overflow-hidden" : "h-10"
-            }`}
-        >
-          <Container className="flex h-10 items-center justify-center md:justify-between">
-            <div className="flex items-center">
-              <span className="flex items-center gap-[5px]">
-                <Mail size={14} />
-                <a
-                  href="mailto:contact@smarthealth.com"
-                  className="text-white hover:underline"
-                >
-                  contact@smarthealth.com
-                </a>
-              </span>
-              <span className="ml-6 flex items-center gap-[5px]">
-                <Phone size={14} /> +880 1234 567890
-              </span>
+    <div className="relative isolate min-h-screen bg-medi-dark font-body text-[#444]">
+      {/* Fixed background: shob page e same, scroll korleo jaygay thake */}
+      <div className="fixed inset-0 -z-10">
+        <img
+          src="/dashboard-bg.jpg"
+          alt=""
+          className="h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-linear-to-b from-medi-dark/30 via-medi-dark/10 to-medi-dark/35" />
+      </div>
+
+      {/* Wrapper er height 0, tai navbar page er upor bhashe */}
+      <header className="sticky top-0 z-[997] h-0">
+        <div className="px-4 pt-4 sm:px-6">
+          <div className="flex items-center justify-between min-[1100px]:grid min-[1100px]:grid-cols-[1fr_auto_1fr]">
+            {/* Left: logo */}
+            <div className="flex justify-start">
+              <Link to="/" className={`rounded-full px-5 py-2 leading-none ${glass}`}>
+                <span className="font-heading text-xl font-bold text-medi-dark">
+                  SmartHealth
+                </span>
+              </Link>
             </div>
-            <div className="hidden items-center md:flex">
-              {socials.map((Icon, i) => (
-                <a
-                  key={i}
-                  href="#"
-                  className="ml-5 text-white/60 transition hover:text-white"
-                >
-                  <Icon size={14} />
-                </a>
+
+            {/* Center: pill */}
+            <nav
+              className={`hidden items-center gap-5 rounded-full px-8 py-2.5 min-[1100px]:flex ${glass}`}
+            >
+              {links.map(({ to, label }) => (
+                <NavLink key={to} to={to} end={to === "/"} className={linkCls}>
+                  {label}
+                  {label === "Alerts" && badge}
+                </NavLink>
               ))}
-            </div>
-          </Container>
-        </div>
-
-        {/* Branding */}
-        <div className="min-h-[60px] py-[10px]">
-          <Container className="relative flex items-center">
-            <Link to="/" className="mr-auto leading-none">
-              <h1 className="m-0 font-heading text-[30px] font-bold text-medi-dark">
-                SmartHealth
-              </h1>
-            </Link>
-
-            {/* Desktop nav */}
-            <nav className="hidden min-[1200px]:block">
-              <ul className="m-0 flex list-none items-center p-0">
-                {links.map(({ to, label }) => (
-                  <li
-                    key={to}
-                    className="whitespace-nowrap px-[14px] py-[15px] last:pr-0"
-                  >
-
-                    <NavLink
-                      to={to}
-                      end={to === "/"}
-                      className={({ isActive }) =>
-                        `relative flex items-center px-[2px] font-nav text-[15px] font-normal transition-all duration-300 before:absolute before:-bottom-[6px] before:left-0 before:h-[2px] before:bg-medi before:transition-all before:duration-300 hover:text-medi hover:before:w-full ${isActive
-                          ? "text-medi before:w-full"
-                          : "text-medi-dark before:w-0"
-                        }`
-                      }
-                    >
-                      {label}
-                      {label === "Alerts" && unreadCount > 0 && (
-                        <span className="ml-1.5 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] leading-none text-white">
-                          {unreadCount}
-                        </span>
-                      )}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
+              <Link
+                to="/patients/new"
+                className="ml-4 rounded-full bg-medi px-6 py-2 text-sm text-white transition duration-300 hover:bg-medi/85 hover:text-white"
+              >
+                Add Patient
+              </Link>
             </nav>
 
-            <Link
-              to="/patients/new"
-              className="ml-[30px] hidden rounded-full bg-medi px-[25px] py-2 text-sm text-white transition duration-300 hover:bg-medi/85 hover:text-white max-[1199px]:mr-[15px] max-[1199px]:ml-0 max-[1199px]:px-[15px] max-[1199px]:py-1.5 sm:block"
-            >
-              Add Patient
-            </Link>
-
-            <button
-              className="leading-none text-medi-dark min-[1200px]:hidden"
-              onClick={() => setOpen(!open)}
-              aria-label="Toggle menu"
-            >
-              {open ? <X size={28} /> : <Menu size={28} />}
-            </button>
-          </Container>
-        </div>
-
-        {/* Mobile nav */}
-        {open && (
-          <nav className="border-t border-slate-100 bg-white px-3 py-2 min-[1200px]:hidden">
-            {links.map(({ to, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={to === "/"}
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  `block px-5 py-[10px] font-nav text-[15px] ${isActive ? "text-medi" : "text-medi-dark"
-                  }`
-                }
+            {/* Right: logout (desktop), hamburger (mobile) */}
+            <div className="flex justify-end">
+              <button
+                onClick={logout}
+                className={`hidden rounded-full px-5 py-2 text-sm transition hover:text-medi min-[1100px]:block ${glass}`}
               >
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-        )}
+                Logout
+              </button>
+              <button
+                className={`rounded-full p-2 leading-none min-[1100px]:hidden ${glass}`}
+                onClick={() => setOpen(!open)}
+                aria-label="Toggle menu"
+              >
+                {open ? <X size={22} /> : <Menu size={22} />}
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile menu */}
+          {open && (
+            <div className={`mt-2 rounded-3xl p-3 min-[1100px]:hidden ${glass}`}>
+              <nav className="flex flex-col gap-1">
+                {links.map(({ to, label }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end={to === "/"}
+                    onClick={() => setOpen(false)}
+                    className={linkCls}
+                  >
+                    {label}
+                    {label === "Alerts" && badge}
+                  </NavLink>
+                ))}
+              </nav>
+              <div className="mt-3 flex items-center gap-3 border-t border-slate-200 pt-3">
+                <Link
+                  to="/patients/new"
+                  onClick={() => setOpen(false)}
+                  className="rounded-full bg-medi px-5 py-2 text-sm text-white hover:text-white"
+                >
+                  Add Patient
+                </Link>
+                <button
+                  onClick={logout}
+                  className="text-sm text-medi-dark hover:text-medi"
+                >
+                  Logout
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </header>
 
-      <main>
+      {/* Home e Hero nijer padding ney. Onno page navbar er niche theke shuru */}
+      <main className={isHome ? "" : "pt-[72px]"}>
         <Outlet />
       </main>
     </div>
