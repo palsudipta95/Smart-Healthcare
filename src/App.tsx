@@ -1,14 +1,11 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom"
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { AuthProvider } from "@/features/auth/AuthContext"
 import Layout from "@/components/Layout"
 import ProtectedRoute from "@/components/ProtectedRoute"
-import Dashboard from "@/pages/Dashboard"
+import Home from "@/pages/Home"
 import PatientDetail from "@/pages/PatientDetail"
 import AddPatient from "@/pages/AddPatient"
-import Analytics from "@/pages/Analytics"
-import Alerts from "@/pages/Alerts"
-import Devices from "@/pages/Devices"
 import Login from "@/pages/Login"
 import NotFound from "@/pages/NotFound"
 
@@ -24,12 +21,14 @@ export default function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route element={<Layout />}>
-                <Route path="/" element={<Dashboard />} />
+                <Route path="/" element={<Home />} />
                 <Route path="/patients/new" element={<AddPatient />} />
                 <Route path="/patients/:id" element={<PatientDetail />} />
-                <Route path="/analytics" element={<Analytics />} />
-                <Route path="/alerts" element={<Alerts />} />
-                <Route path="/devices" element={<Devices />} />
+
+                {/* Purano address gulo ekhon home er section e niye jay */}
+                <Route path="/analytics" element={<Navigate to="/#analytics" replace />} />
+                <Route path="/alerts" element={<Navigate to="/#alerts" replace />} />
+                <Route path="/devices" element={<Navigate to="/#devices" replace />} />
               </Route>
             </Route>
 

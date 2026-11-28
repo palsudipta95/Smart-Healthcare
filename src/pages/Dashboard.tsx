@@ -26,7 +26,7 @@ export default function Dashboard() {
     <>
       <Hero />
 
-      <section id="patients" className="scroll-mt-20 pb-[60px]">
+      <section id="patients" className="scroll-mt-24 pb-[60px]">
         <Container>
           <SectionTitle
             title="Patients"

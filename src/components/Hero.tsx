@@ -68,6 +68,13 @@ export default function Hero() {
 
   return (
     <section className="relative flex min-h-screen items-center justify-center overflow-hidden pb-16 pt-32">
+      {/* Background image: niche giye page er halka background e mishe jay */}
+      <img
+        src="/image.jpg"
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      <div className="absolute inset-0 bg-linear-to-b from-medi-dark/40 via-medi-dark/20 to-[#dde9f5]" />
       <Container className="relative z-[3]">
         <div className="text-center">
           <h2 className="m-0 text-[48px] font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]">
@@ -85,7 +92,7 @@ export default function Hero() {
             text={`${unreadCount} unacknowledged ${
               unreadCount === 1 ? "alert" : "alerts"
             } across ${total} monitored ${total === 1 ? "patient" : "patients"}`}
-            to="/alerts"
+           to="#alerts"
             cta="View Alerts"
           />
           <StatCard
@@ -114,7 +121,7 @@ export default function Hero() {
             icon={Watch}
             title="Devices Online"
             text={`${online} of ${deviceTotal} wearable devices are connected`}
-            to="/devices"
+           to="#devices"
             cta="View Devices"
           />
         </div>
